@@ -6,10 +6,23 @@ import { WebSocketServer } from "ws";
 import auth from "./routes/auth.js";
 import game from "./routes/game.js";
 
+<<<<<<< HEAD
 // function logState() {
 //   console.log("==============================");
 //   console.log("Użytkownicy:");
 //   users.forEach(u => u.wypisanie());
+=======
+import { randomBytes } from "node:crypto";
+import { appendFile } from 'node:fs/promises'
+
+class User{
+  constructor(id, username, email, password_hash){
+    this.id = id;
+    this.username = username;
+    this.email = email;
+    this.password_hash = password_hash;
+  }
+>>>>>>> 6a2efa6 (generator kodow, mozliwosc wpisywania ip i laczenia sie przez internet, dodanie oblsugi kilku bledow, male poprawki, dolaczanie do gry)
 
 //   console.log("Gry:");
 //   games.forEach(g => g.wypisanie());
@@ -34,21 +47,154 @@ app.get("/", (req, res) => {
   res.send("Lets play some chinese guy!");
 });
 
+<<<<<<< HEAD
 // Obsługa JSONa
 app.use(express.json())
 // Router dla auth
 app.use(auth);
 // Router dla game
 app.use(game);
+=======
+app.get("/register", async (req, res) => {
+  const {id, username, email, password_hash } = req.query;
+  let newUser = new User(id, username, email, password_hash);
+  users.push(newUser); 
+  res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
+
+  logState();
+});
+
+app.get("/login", async (req, res) =>{
+  const {username, password} = req.query;
+
+  if(loggedIn == true){
+    res.send(`Już jesteś zalogowany ${username}`)
+  }else{
+    let userFound = users.find(x => x.username === username);
+
+    // users.forEach((x) => {
+    //   if(x.username == username){
+    //     userFound = x;
+    //   }
+    // });
+
+    if(!userFound){
+      res.send(`Nie znaleziono użytkownika o nazwie ${username}`);
+    }else{
+      if(userFound.password_hash == password){
+        loggedIn = true;
+        currentlyLogged = userFound;
+        res.send(`Witaj ${username}! Zacznijmy rozgrywkę!`);
+      }else{
+        res.send(`Niepoprawne hasło!`);
+      }
+    }
+  }
+
+  logState();
+});
+
+app.get("/logout", async (req, res) =>{
+  currentlyLogged = null;
+  loggedIn = false;
+  res.send(`Wylogowano!`);
+
+  logState();
+});
+
+function generatorKodow(){
+
+  return randomBytes(3).toString('hex');
+}
+
+// app.get("/kod", (req, res) => {
+//   res.send(generatorKodow())
+// })
+
+app.get("/newGame", async (req, res) => {
+  const wygenerowanyKod = generatorKodow()
+
+  if(loggedIn == false){
+    res.send(`Zaloguj się!!!`);
+  }else{
+    // const {id} = req.query;
+    let isExisting = false;
+    games.forEach(singleGame => {
+      if(singleGame.id == wygenerowanyKod){
+        isExisting = true;
+      }
+    });
+
+    if (isExisting == false){
+      games.push(new Game(wygenerowanyKod, currentlyLogged));
+      res.send(`Stworzono grę o ID ${wygenerowanyKod} i należy ona do ${currentlyLogged.username}!`);
+    }else{
+      res.send(`Gra o ID ${wygenerowanyKod} już istnieje!`);
+    }
+  }
+  
+  logState();
+});
+
+app.get("/game/:id/join", async (req, res) => {
+  const {id} = req.params;
+  
+  const game = games.find(g => g.id === id) 
+
+  if(!loggedIn){
+    return res.status(401).send("Nie jestes zalogowany!");
+  }
+
+  if(!game){
+    return res.status(404).send("Nie ma takiej gry!");
+  }
+
+  if(game.players.find(p => p === currentlyLogged)){
+    return res.status(400).send("Juz dolaczyles!");
+  }
+
+  //tymczasowe
+  if(game.round > 0){
+    return res.status(400).send("Gra sie juz rozpoczela. Nie mozna do niej dolaczyc");
+  }
+
+  game.players.push(currentlyLogged);
+  res.send(`Dołączono do gry ${game.id}!`);
+
+  logState()
+})
+
+app.get("/game/:id/start", async (req, res) => {
+  if(loggedIn == false){
+    res.send(`Na początek się zaloguj!`);
+  }else{
+    const {id} = req.params;
+    let isExisting = false;
+    let gameToStart = {};
+    games.forEach(singleGame => {
+      if(singleGame.id == id){
+        isExisting = true;
+        gameToStart = singleGame;
+      }
+    });
+
+    if (isExisting == false){
+      res.send(`Nie ma gry o ID ${id}!`);
+    }else{
+      if(gameToStart.owner.username == currentlyLogged.username){
+        res.send(`Rozpoczęto grę o ID ${id}`);
+        gameToStart.round = 1;
+      }else{
+        res.send(`Ta gra nie należy do Ciebie! Nie możesz jej rozpocząć!`);
+      }
+    }
+  }
+
+  logState();
+});
+>>>>>>> 6a2efa6 (generator kodow, mozliwosc wpisywania ip i laczenia sie przez internet, dodanie oblsugi kilku bledow, male poprawki, dolaczanie do gry)
 
 const wss = new WebSocketServer({ server });
-
-wss.on('connection', (client) => {
-  client.send('Siema');
-  client.on('message', (msg) => {
-    console.log(`${msg}`);
-  });
-});
 
 server.listen(PORT, () => { 
   console.log(`Server running at http://localhost:${PORT}`);
