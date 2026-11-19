@@ -12,6 +12,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 // function logState() {
 //   console.log("==============================");
 //   console.log("Użytkownicy:");
@@ -19,11 +20,18 @@ import { randomBytes, randomUUID } from "node:crypto";
 =======
 =======
 >>>>>>> 740a3e3 (dodanie prostego logowania i rejestracji)
+=======
+>>>>>>> a466c0e (wywalenie podwojnego importaw server.js)
 import { randomBytes } from "node:crypto";
 import { appendFile } from 'node:fs/promises'
 =======
 import authRouter from './routes/auth.js'
 >>>>>>> 7d1b23e (dodanie prostego logowania i rejestracji)
+=======
+import authRouter from './routes/auth.js'
+
+import { WebSocketServer } from "ws";
+>>>>>>> ae051b8 (wywalenie podwojnego importaw server.js)
 
 class User{
   constructor(id, username, email, password_hash){
