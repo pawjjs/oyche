@@ -11,13 +11,19 @@ import { randomBytes, randomUUID } from "node:crypto";
 >>>>>>> 6db7902 (Tworzenie rozgrywki przeniesione bezposrednio do samej bazy)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // function logState() {
 //   console.log("==============================");
 //   console.log("Użytkownicy:");
 //   users.forEach(u => u.wypisanie());
 =======
+=======
+>>>>>>> 740a3e3 (dodanie prostego logowania i rejestracji)
 import { randomBytes } from "node:crypto";
 import { appendFile } from 'node:fs/promises'
+=======
+import authRouter from './routes/auth.js'
+>>>>>>> 7d1b23e (dodanie prostego logowania i rejestracji)
 
 class User{
   constructor(id, username, email, password_hash){
@@ -47,10 +53,18 @@ const app = express();
 const server = http.createServer(app)
 const PORT = 3000;
 
+<<<<<<< HEAD
+=======
+app.use(express.json())
+
+app.use('/api/auth', authRouter)
+
+>>>>>>> 7d1b23e (dodanie prostego logowania i rejestracji)
 app.get("/", (req, res) => {
   res.send("Lets play some chinese guy!");
 });
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 // Obsługa JSONa
 app.use(express.json())
@@ -64,39 +78,49 @@ app.get("/register", async (req, res) => {
   let newUser = new User(id, username, email, password_hash);
   users.push(newUser); 
   res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
+=======
+// app.get("/register", async (req, res) => {
+//   const {id, username, email, password_hash } = req.query;
+//   let newUser = new User(id, username, email, password_hash);
+//   users.push(newUser); 
+//   res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
+>>>>>>> 740a3e3 (dodanie prostego logowania i rejestracji)
 
-  logState();
-});
+//   logState();
+// });
 
-app.get("/login", async (req, res) =>{
-  const {username, password} = req.query;
+// app.get("/login", async (req, res) =>{
+//   const {username, password} = req.query;
 
-  if(loggedIn == true){
-    res.send(`Już jesteś zalogowany ${username}`)
-  }else{
-    let userFound = users.find(x => x.username === username);
+//   if(loggedIn == true){
+//     res.send(`Już jesteś zalogowany ${username}`)
+//   }else{
+//     let userFound = users.find(x => x.username === username);
 
-    // users.forEach((x) => {
-    //   if(x.username == username){
-    //     userFound = x;
-    //   }
-    // });
+//     // users.forEach((x) => {
+//     //   if(x.username == username){
+//     //     userFound = x;
+//     //   }
+//     // });
 
-    if(!userFound){
-      res.send(`Nie znaleziono użytkownika o nazwie ${username}`);
-    }else{
-      if(userFound.password_hash == password){
-        loggedIn = true;
-        currentlyLogged = userFound;
-        res.send(`Witaj ${username}! Zacznijmy rozgrywkę!`);
-      }else{
-        res.send(`Niepoprawne hasło!`);
-      }
-    }
-  }
+//     if(!userFound){
+//       res.send(`Nie znaleziono użytkownika o nazwie ${username}`);
+//     }else{
+//       if(userFound.password_hash == password){
+//         loggedIn = true;
+//         currentlyLogged = userFound;
+//         res.send(`Witaj ${username}! Zacznijmy rozgrywkę!`);
+//       }else{
+//         res.send(`Niepoprawne hasło!`);
+//       }
+//     }
+//   }
 
-  logState();
-});
+//   logState();
+// });
+
+
+
 
 app.get("/logout", async (req, res) =>{
   currentlyLogged = null;
