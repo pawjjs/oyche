@@ -1,8 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-//pobranie wspoldzielonego tokena i zalogowanego usera
-import {token, user} from '../authToken.js';
 
 const router = useRouter()
 
@@ -29,17 +27,12 @@ async function login() {
     // Pobranie odpowiedzi z Expressa w formacie JSON
     const data = await response.json()
 
-    // console.log(data);
     // Jesli logowanie sie powiodlo, przekierowanie na strone glowna
     if (response.ok) {
-        //zapisanie warosci utworzonego tokenu z serwisu do pamieci (zmiennej wspoldzielonej)   
-        token.value = data.accessToken;
-        //zapisanie danych zalogowanego usera do zmiennej wspoldzielonej
-        user.value = data.user;
-        router.push('/');
+        router.push('/')
     } else {
         // Jesli wystapil blad, zapisanie komunikatu do zmiennej error
-        error.value = data.error.message
+        error.value = data.message
     }
 }
 </script>
