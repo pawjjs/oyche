@@ -1,4 +1,4 @@
-export default class Game{
+class Game{
   // constructor(id, user){
   //   this.id = id;
   //   this.round = 0;
