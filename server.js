@@ -2,36 +2,10 @@ import express from "express";
 import db from "./db.js"; 
 import http from 'http';
 import path from 'path';
-<<<<<<< HEAD
-import { WebSocketServer } from "ws";
-import auth from "./routes/auth.js";
-import game from "./routes/game.js";
-=======
 import { randomBytes, randomUUID } from "node:crypto";
->>>>>>> 6db7902 (Tworzenie rozgrywki przeniesione bezposrednio do samej bazy)
-
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-// function logState() {
-//   console.log("==============================");
-//   console.log("Użytkownicy:");
-//   users.forEach(u => u.wypisanie());
-=======
-=======
->>>>>>> 740a3e3 (dodanie prostego logowania i rejestracji)
-=======
->>>>>>> a466c0e (wywalenie podwojnego importaw server.js)
-import { randomBytes } from "node:crypto";
-import { appendFile } from 'node:fs/promises'
-=======
-import authRouter from './routes/auth.js'
->>>>>>> 7d1b23e (dodanie prostego logowania i rejestracji)
-=======
-import authRouter from './routes/auth.js'
-
 import { WebSocketServer } from "ws";
->>>>>>> ae051b8 (wywalenie podwojnego importaw server.js)
+
+import authRouter from './routes/auth.js'
 
 class User{
   constructor(id, username, email, password_hash){
@@ -40,59 +14,80 @@ class User{
     this.email = email;
     this.password_hash = password_hash;
   }
->>>>>>> 6a2efa6 (generator kodow, mozliwosc wpisywania ip i laczenia sie przez internet, dodanie oblsugi kilku bledow, male poprawki, dolaczanie do gry)
 
-//   console.log("Gry:");
-//   games.forEach(g => g.wypisanie());
+  wypisanie() {
+    console.log("ID: " + this.id);
+    console.log("Username: " + this.username);
+    console.log("Email: " + this.email);
+  }
+}
 
-//   console.log("Zalogowany:");
-//   if (currentlyLogged) {
-//     currentlyLogged.wypisanie()
-//   }
-//   else {
-//     console.log("-----");
-//   }
+class Game{
+  // constructor(id, user){
+  //   this.id = id;
+  //   this.round = 0;
+  //   this.user = user;
+  // }
 
-//   console.log("Czy zalogowany?: " + loggedIn);
-//   console.log("==============================");
-// }
+  constructor(id, owner){
+    this.id = id;
+    this.round = 0;
+    this.owner = owner
+    this.players = [owner]
+  }
+
+  wypisanie() {
+    console.log("ID: " + this.id);
+    console.log("Runda: " + this.round);
+    // console.log("Właściciel: ");
+    // this.user.wypisanie();
+    console.log(`Wlasciciel: ${this.owner.username}`)
+    console.log(`Gracze: ${this.players.map(p => p.username)}`)
+  }
+}
+
+let users = [];
+let games = [];
+let loggedIn = false;
+let currentlyLogged;
+
+function logState() {
+  console.log("==============================");
+  console.log("Użytkownicy:");
+  users.forEach(u => u.wypisanie());
+
+  console.log("Gry:");
+  games.forEach(g => g.wypisanie());
+
+  console.log("Zalogowany:");
+  if (currentlyLogged) {
+    currentlyLogged.wypisanie()
+  }
+  else {
+    console.log("-----");
+  }
+
+  console.log("Czy zalogowany?: " + loggedIn);
+  console.log("==============================");
+}
 
 const app = express();
 const server = http.createServer(app)
 const PORT = 3000;
 
-<<<<<<< HEAD
-=======
 app.use(express.json())
 
 app.use('/api/auth', authRouter)
 
->>>>>>> 7d1b23e (dodanie prostego logowania i rejestracji)
 app.get("/", (req, res) => {
   res.send("Lets play some chinese guy!");
 });
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-// Obsługa JSONa
-app.use(express.json())
-// Router dla auth
-app.use(auth);
-// Router dla game
-app.use(game);
-=======
-app.get("/register", async (req, res) => {
-  const {id, username, email, password_hash } = req.query;
-  let newUser = new User(id, username, email, password_hash);
-  users.push(newUser); 
-  res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
-=======
 // app.get("/register", async (req, res) => {
 //   const {id, username, email, password_hash } = req.query;
 //   let newUser = new User(id, username, email, password_hash);
 //   users.push(newUser); 
 //   res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
->>>>>>> 740a3e3 (dodanie prostego logowania i rejestracji)
 
 //   logState();
 // });
@@ -259,7 +254,6 @@ app.get("/game/:id/start", async (req, res) => {
 
   logState();
 });
->>>>>>> 6a2efa6 (generator kodow, mozliwosc wpisywania ip i laczenia sie przez internet, dodanie oblsugi kilku bledow, male poprawki, dolaczanie do gry)
 
 const wss = new WebSocketServer({ server });
 
