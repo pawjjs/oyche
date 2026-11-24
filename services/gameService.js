@@ -1,111 +1,176 @@
+import { randomBytes } from "node:crypto";
+import {currentlyLogged} from "./authService.js";
+import Game from "../models/game.js";
 import GameLogic from "../models/gameLogic.js";
 
-export function createGameService(gameRepository) {
-    return {
-        async createGame(hostId) {
+function generatorKodow(){
+  return randomBytes(3).toString('hex');
+}
 
-            //sprawdzenie czy gra o danym id istnieje
-            // ID gry jest generowane automatycznie przez bazę danych
+let games = [];
 
-            const game = await gameRepository.create({hostId, status: 'waiting'});
+// Było
+// app.get("/newGame", async (req, res) => {
+//   const wygenerowanyKod = generatorKodow()
 
-            if (!game) {
-                console.log('Nie udało się utworzyć gry!');
+//   if(loggedIn == false){
+//     res.send(`Zaloguj się!!!`);
+//   }else{
+//     // const {id} = req.query;
+//     let isExisting = false;
+//     games.forEach(singleGame => {
+//       if(singleGame.id == wygenerowanyKod){
+//         isExisting = true;
+//       }
+//     });
+
+//     if (isExisting == false){
+//       games.push(new Game(wygenerowanyKod, currentlyLogged));
+//       res.send(`Stworzono grę o ID ${wygenerowanyKod} i należy ona do ${currentlyLogged.username}!`);
+//     }else{
+//       res.send(`Gra o ID ${wygenerowanyKod} już istnieje!`);
+//     }
+//   }
+  
+//   logState();
+// });
+
+// Jest
+export function newGame() {
+    const wygenerowanyKod = generatorKodow();
+
+    if (currentlyLogged === null) {
+        return null;
+    }
+
+    const isExisting = games.find(singleGame => singleGame.id == wygenerowanyKod);
+
+    if (!isExisting) {
+        const newGame = new Game(wygenerowanyKod, currentlyLogged);
+        games.push(newGame);
+        return newGame;
+    }else{
+        return null;
+    }
+}
+
+// Było
+// app.get("/game/:id/join", async (req, res) => {
+//   const {id} = req.params;
+  
+//   const game = games.find(g => g.id === id) 
+
+//   if(!loggedIn){
+//     return res.status(401).send("Nie jestes zalogowany!");
+//   }
+
+//   if(!game){
+//     return res.status(404).send("Nie ma takiej gry!");
+//   }
+
+//   if(game.players.find(p => p === currentlyLogged)){
+//     return res.status(400).send("Juz dolaczyles!");
+//   }
+
+//   //tymczasowe
+//   if(game.round > 0){
+//     return res.status(400).send("Gra sie juz rozpoczela. Nie mozna do niej dolaczyc");
+//   }
+
+//   if(game.players.length >= 4){
+//     return res.status(400).send("Gra jest pelna!");
+// }
+
+//   game.players.push(currentlyLogged);
+//   res.send(`Dołączono do gry ${game.id}!`);
+
+//   logState()
+// })
+
+// Jest
+export function joinGame(id) {
+    const game = games.find(g => g.id === id);
+
+    if (currentlyLogged === null) {
+        return null;
+    }
+
+    if (!game) {
+        return null;
+    }
+
+    if(game.players.find(p => p === currentlyLogged)) {
+        return null;
+    }
+
+    if(game.round > 0) {
+        return null;
+    }
+
+    if(game.players.length >= 4) {
+        return null;
+    }
+    
+    game.players.push(currentlyLogged);
+    return game;
+}
+
+// Było
+// app.get("/game/:id/start", async (req, res) => {
+//   if(loggedIn == false){
+//     res.send(`Na początek się zaloguj!`);
+//   }else{
+//     const {id} = req.params;
+//     let isExisting = false;
+//     let gameToStart = {};
+//     games.forEach(singleGame => {
+//       if(singleGame.id == id){
+//         isExisting = true;
+//         gameToStart = singleGame;
+//       }
+//     });
+
+//     if (isExisting == false){
+//       res.send(`Nie ma gry o ID ${id}!`);
+//     }else{
+//       if(gameToStart.owner.username == currentlyLogged.username){
+//           if(gameToStart.players.length < 2){
+//               res.send(`Potrzeba minimum 2 graczy!`);
+//           }else{
+//               gameToStart.round = 1;
+//               gameToStart.logic = new GameLogic(gameToStart.players.length);
+//               res.send(`Rozpoczęto grę o ID ${id}`);
+//           }
+//       }else{
+//         res.send(`Ta gra nie należy do Ciebie! Nie możesz jej rozpocząć!`);
+//       }
+//     }
+//   }
+
+//   logState();
+// });
+
+//Jest
+export function startGame(id) {
+    if (currentlyLogged === null) {
+        return null;
+    }
+
+    const gameToStart = games.find(g => g.id === id);
+
+    if (!gameToStart) {
+        return null;
+    }else{
+        if(gameToStart.owner.username === currentlyLogged.username){
+            if(gameToStart.players.length < 2){
                 return null;
+            }else{
+                gameToStart.round = 1;
+                gameToStart.logic = new GameLogic(gameToStart.players.length);
+                return gameToStart;
             }
-
-            await gameRepository.addPlayer({ gameId: game.id, userId: hostId, color: ''});
-
-            return game;
-        },
-
-        async joinGame ({gameId, userId}) {
-            const game = await gameRepository.findById(gameId);
-            //czy gra istnieje
-            if (!game) {
-                console.log('Gra o takim id nie istnieje!');
-                return null;
-            }
-
-            const players = await gameRepository.getPlayers(gameId);
-            //czy dany uzytkownik juz jest w grze
-            const findPlayer = players.find(p => p.user_id === userId);
-
-            if (findPlayer) {
-                console.log('Użytkownik już jest w grze!');
-                return null;
-            }
-
-            const playerCount = players.length;
-
-            if(playerCount === 4) {
-                console.log('Maksymalna liczba graczy!');
-                return null;
-            }
-
-            if (game.status !== 'waiting') {
-                console.log('Gra sie juz rozpoczela!');
-                return null;
-            }
-
-            const player = await gameRepository.addPlayer({
-                gameId,
-                userId,
-                color: '',
-            });
-
-            return player;
-        },
-
-        async startGame(gameId, userId) {
-
-            // Pobieramy gre
-            const game = await gameRepository.findById(gameId);
-
-            if (!game) {
-                return null;
-            }
-
-            // Sprawdzamy czy uzytkownik jest wlascicielem
-            if (game.host_id !== userId) {
-                return null;
-            }
-
-            // Sprawdzamy czy gra nie jest juz rozpoczeta
-            if (game.status !== 'waiting') {
-                return null;
-            }
-
-            // Pobieramy graczy
-            const players = await gameRepository.getPlayers(gameId);
-
-            // Minimum 2 graczy
-            if (players.length < 2) {
-                return null;
-            }
-
-            // Tworzymy logikę gry dla okreslonej liczby graczy, nie wiem ocb tam do konca, wiec zostawiam tak
-            const gameLogic = new GameLogic(players.length);
-
-            // Zmieniamy status gry w bazie
-            await gameRepository.start(gameId);
-
-            return {
-                gameId,
-                players,
-                gameLogic
-            };
-        },
-
-        async getGame(gameId) {
-            const game = await gameRepository.findById(gameId);
-
-            const players = await gameRepository.showPlayerNames(gameId);
-
-            return {
-                game,
-                players
-            };
+        }else{
+            return null;
         }
     }
 }
