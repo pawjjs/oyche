@@ -6,7 +6,7 @@ export async function register(req, res) {
         // Wyciągam dane z req
         const {username, email, password } = req.body;
         // Przekazuje dane do serwisu
-        const newUser = authService.register(username, email, password);
+        const newUser = await authService.register(username, email, password);
 
         // Jeżeli nie uda się utworzyć użytkownika
         if (!newUser) {
@@ -34,7 +34,7 @@ export async function login(req, res) {
 
     try{
         const {username, password} = req.body;
-        const userFound = authService.login(username, password);
+        const userFound = await authService.login(username, password);
 
         if (!userFound) {
             // Status 401 Unauthorized
