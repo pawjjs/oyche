@@ -3,6 +3,12 @@ import db from "./db.js";
 import http from 'http';
 import path from 'path';
 import { randomBytes, randomUUID } from "node:crypto";
+<<<<<<< HEAD
+=======
+
+import authRouter from './routes/auth.js'
+
+>>>>>>> origin/H4unt3r564
 import { WebSocketServer } from "ws";
 
 import authRouter from './routes/auth.js'
