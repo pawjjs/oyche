@@ -8,69 +8,69 @@ import authRouter from './routes/auth.js'
 
 import { WebSocketServer } from "ws";
 
-class User{
-  constructor(id, username, email, password_hash){
-    this.id = id;
-    this.username = username;
-    this.email = email;
-    this.password_hash = password_hash;
-  }
+// class User{
+//   constructor(id, username, email, password_hash){
+//     this.id = id;
+//     this.username = username;
+//     this.email = email;
+//     this.password_hash = password_hash;
+//   }
 
-  wypisanie() {
-    console.log("ID: " + this.id);
-    console.log("Username: " + this.username);
-    console.log("Email: " + this.email);
-  }
-}
+//   wypisanie() {
+//     console.log("ID: " + this.id);
+//     console.log("Username: " + this.username);
+//     console.log("Email: " + this.email);
+//   }
+// }
 
-class Game{
-  // constructor(id, user){
-  //   this.id = id;
-  //   this.round = 0;
-  //   this.user = user;
-  // }
+// class Game{
+//   // constructor(id, user){
+//   //   this.id = id;
+//   //   this.round = 0;
+//   //   this.user = user;
+//   // }
 
-  constructor(id, owner){
-    this.id = id;
-    this.round = 0;
-    this.owner = owner
-    this.players = [owner]
-  }
+//   constructor(id, owner){
+//     this.id = id;
+//     this.round = 0;
+//     this.owner = owner
+//     this.players = [owner]
+//   }
 
-  wypisanie() {
-    console.log("ID: " + this.id);
-    console.log("Runda: " + this.round);
-    // console.log("Właściciel: ");
-    // this.user.wypisanie();
-    console.log(`Wlasciciel: ${this.owner.username}`)
-    console.log(`Gracze: ${this.players.map(p => p.username)}`)
-  }
-}
+//   wypisanie() {
+//     console.log("ID: " + this.id);
+//     console.log("Runda: " + this.round);
+//     // console.log("Właściciel: ");
+//     // this.user.wypisanie();
+//     console.log(`Wlasciciel: ${this.owner.username}`)
+//     console.log(`Gracze: ${this.players.map(p => p.username)}`)
+//   }
+// }
 
-let users = [];
-let games = [];
-let loggedIn = false;
-let currentlyLogged;
+// let users = [];
+// let games = [];
+// let loggedIn = false;
+// let currentlyLogged;
 
-function logState() {
-  console.log("==============================");
-  console.log("Użytkownicy:");
-  users.forEach(u => u.wypisanie());
+// function logState() {
+//   console.log("==============================");
+//   console.log("Użytkownicy:");
+//   users.forEach(u => u.wypisanie());
 
-  console.log("Gry:");
-  games.forEach(g => g.wypisanie());
+//   console.log("Gry:");
+//   games.forEach(g => g.wypisanie());
 
-  console.log("Zalogowany:");
-  if (currentlyLogged) {
-    currentlyLogged.wypisanie()
-  }
-  else {
-    console.log("-----");
-  }
+//   console.log("Zalogowany:");
+//   if (currentlyLogged) {
+//     currentlyLogged.wypisanie()
+//   }
+//   else {
+//     console.log("-----");
+//   }
 
-  console.log("Czy zalogowany?: " + loggedIn);
-  console.log("==============================");
-}
+//   console.log("Czy zalogowany?: " + loggedIn);
+//   console.log("==============================");
+// }
 
 const app = express();
 const server = http.createServer(app)
@@ -135,6 +135,7 @@ app.get("/logout", async (req, res) =>{
 });
 
 function generatorKodow(){
+
   return randomBytes(3).toString('hex');
 }
 
@@ -256,13 +257,6 @@ app.get("/game/:id/start", async (req, res) => {
 });
 
 const wss = new WebSocketServer({ server });
-
-wss.on('connection', (client) => {
-  client.send('Siema');
-  client.on('message', (msg) => {
-    console.log(`${msg}`);
-  });
-});
 
 server.listen(PORT, () => { 
   console.log(`Server running at http://localhost:${PORT}`);
