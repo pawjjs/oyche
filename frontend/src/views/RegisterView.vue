@@ -35,7 +35,7 @@ async function register() {
         router.push('/login')
     } else {
         // Jesli wystapil blad, zapisanie komunikatu do zmiennej error
-        error.value = data.message
+        error.value = data.error.message
     }
 }
 </script>
