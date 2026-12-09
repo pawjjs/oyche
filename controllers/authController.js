@@ -1,4 +1,7 @@
 import * as authService from "../services/authService.js";
+import jwt from "jsonwebtoken";
+
+const JWT_SECRET = "tajny_klucz_JWT;"
 
 export async function register(req, res) {
     // Wyciągam dane z req
@@ -36,8 +39,14 @@ export async function login(req, res) {
         });
     }
 
+    const accessToken = jwt.sign(
+        { id: userFound.id, username: userFound.username }, 
+        JWT_SECRET, 
+        { expiresIn: '15m' }
+    );
+
     // Status 200 OK
-    res.status(200).json(userFound);
+    res.status(200).json({ userFound, accessToken });
 }
 
 export function logout(req, res) {
