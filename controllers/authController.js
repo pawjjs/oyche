@@ -1,10 +1,10 @@
 import * as authService from "../services/authService.js";
 
-export function register(req, res) {
+export async function register(req, res) {
     // Wyciągam dane z req
     const {username, email, password_hash } = req.body;
     // Przekazuje dane do serwisu
-    const newUser = authService.register(username, email, password_hash);
+    const newUser = await authService.register(username, email, password_hash);
 
     // Jeżeli nie uda się utworzyć użytkownika
     if (!newUser) {
@@ -22,9 +22,9 @@ export function register(req, res) {
     res.status(201).json(newUser);
 }
 
-export function login(req, res) {
+export async function login(req, res) {
     const {username, password} = req.body;
-    const userFound = authService.login(username, password);
+    const userFound = await authService.login(username, password);
 
     if (!userFound) {
         // Status 401 Unauthorized
