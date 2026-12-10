@@ -1,9 +1,11 @@
 import {Router} from "express";
 import {newGame, joinGame, startGame} from "../controllers/gameController.js";
+import requireAuth from "../middlewares/authMiddleware.js";
 
 const router = Router();
 
 // GET /newGame
+router.use("/newGame", requireAuth);
 router.get("/newGame", newGame);
 
 // GET /game/KOD/join
