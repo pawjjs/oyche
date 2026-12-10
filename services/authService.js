@@ -1,5 +1,8 @@
 import User from "../models/user.js";
 import argon2 from 'argon2';
+import jwt from "jsonwebtoken";
+
+const JWT_SECRET = "tajny_klucz_JWT";
 
 export let currentlyLogged = null;
 let users = [];
@@ -76,9 +79,18 @@ export async function login(username, password) {
         if(!userFound || !valid) {
             return null;
         }
+
+        const accessToken = jwt.sign(
+        { id: userFound.id, username: userFound.username }, 
+        JWT_SECRET, 
+        {
+            expiresIn: '15m',
+            algorithm: 'HS256'
+        }
+        );
         
         currentlyLogged = userFound;
-        return userFound;
+        return { userFound, accessToken };
     }
 }
 
