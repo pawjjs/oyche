@@ -5,8 +5,8 @@ import requireAuth from "../middlewares/authMiddleware.js";
 const router = Router();
 
 // GET /newGame
-router.use("/newGame", requireAuth);
-router.get("/newGame", newGame);
+// router.use("/newGame", requireAuth);
+router.get("/newGame", requireAuth, newGame);
 
 // GET /game/KOD/join
 router.get("/game/:id/join", joinGame);
