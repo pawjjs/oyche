@@ -1,22 +1,17 @@
 import User from "../models/user.js";
-import express from 'express';
-import bcrypt from 'bcrypt';
-import db from '../db.js';
+import argon2 from 'argon2';
+import jwt from "jsonwebtoken";
+import db from "../db.js";
+
+
+const JWT_SECRET = "tajny_klucz_JWT";
 
 export let currentlyLogged = null;
-let users = [];
-// licznik id dla użytkowników
-let idForUser = 1;
+// let users = [];
+// // licznik id dla użytkowników
+// let idForUser = 1;
 
-// Było
-// app.get("/register", async (req, res) => {
-//   const {id, username, email, password_hash } = req.query;
-//   let newUser = new User(id, username, email, password_hash);
-//   users.push(newUser); 
-//   res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
-
-//   logState();
-// });
+const DUMMY_HASH = await argon2.hash('silne-haslo-123');
 
 // Funkcja pobierajaca jeden rekord z bazy danych
 function get(sql, params = []) {
@@ -49,27 +44,9 @@ function run(sql, params = []) {
     });
 }
 
-
 // Jest
 export async function register(username, email, password) {
-    // // Sprawdzam czy użytkownik o takim id (które dopiero nadam) lub email już istnieje
-    // const isExisting = users.find(u => u.id === idForUser || u.email === email);
-    // if (isExisting) {
-    //     return null;
-    // }
-
-    // // Przyjmuje dane z kontrolera i tworzę nowego użytkownika
-    // const newUser = new User(idForUser, username, email, password_hash);
-
-    // // console.log(newUser);
-
-    // // Zwiększam licznik id dla następnego użytkownika
-    // idForUser++;
-    // // Dodaję go do tablicy
-    // users.push(newUser);
-
-    // return newUser;
-
+    // Sprawdzam czy użytkownik o takim id (które dopiero nadam) lub email już istnieje
     //sprawdzenie czy pola nie sa puste
     if (!username || !email || !password) {
         return null
@@ -86,8 +63,8 @@ export async function register(username, email, password) {
         return null;
     }
 
-    //zahashowanie hasla
-    const passwordHash = await bcrypt.hash(password, 10);
+    // hashowanie hasła przy użyciu argon2
+    const passwordHash = await argon2.hash(password);
 
     //zapisanie uzytkownika do bazy
     const result = await run(
@@ -95,55 +72,20 @@ export async function register(username, email, password) {
         [username, email, passwordHash]
     );
 
-    console.log(result);
+    console.log(username, email, passwordHash);
 
     return{
         id: result.lastID,
         username: username,
         email: email
     }
+
 }
 
-// Było
-// app.get("/login", async (req, res) =>{
-//   const {username, password} = req.query;
-//   if(loggedIn == true){
-//     res.send(`Już jesteś zalogowany ${username}`)
-//   }else{
-//     let userFound = users.find(x => x.username === username);
-//     if(!userFound){
-//       res.send(`Nie znaleziono użytkownika o nazwie ${username}`);
-//     }else{
-//       if(userFound.password_hash == password){
-//         loggedIn = true;
-//         currentlyLogged = userFound;
-//         res.send(`Witaj ${username}! Zacznijmy rozgrywkę!`);
-//       }else{
-//         res.send(`Niepoprawne hasło!`);
-//       }
-//     }
-//   }
-//   logState();
-// });
+
 
 // Jest
 export async function login(username, password) {
-    // if(currentlyLogged!==null){
-    //     return null;
-    // }else{
-    //     const userFound = users.find(u => u.username === username);
-
-    //     if (!userFound) {
-    //         return null;
-    //     }else{
-    //         if (userFound.password_hash == password) {
-    //             currentlyLogged = userFound;
-    //             return userFound;
-    //         }else{
-    //             return null;
-    //         }
-    //     }        
-    // }
 
     //sprawdzenie czy pola nie sa puste
     if (!username || !password) {
@@ -156,33 +98,38 @@ export async function login(username, password) {
         [username]
     );
 
-    //jesli nie znaleziono usera
-    if (!user) {
-        return null
-    }
-
     //sprawdzenie czy uzytkownik posiada hash hasla
-    if (!password || !user.password_hash) {
+    // if (!password || !user.password_hash) {
+    //     return null;
+    // }
+
+    //sprawdzenie czy haslo jest poprawne
+    const valid = await argon2.verify(user?.password_hash ?? DUMMY_HASH, password);
+
+    //jesli cos jest nie tak z userem albo ze sprawdzonym haslem
+    if(!user || !valid) {
         return null;
     }
 
-    //porownanie podanego hasla z hashem w bazie
-    const poprawneHaslo = await bcrypt.compare(
-        password,
-        user.password_hash
+    //stworzenie tokena JWT na 15 minut z id i username
+    const accessToken = jwt.sign(
+    { id: user.id, username: user.username }, 
+        JWT_SECRET, 
+        {
+            expiresIn: '15m',
+            algorithm: 'HS256'
+        }
     );
 
-    //jesli haslo sie nie zgadza
-    if (!poprawneHaslo) {
-        return null
-    }
-
-    return {
-        id: user.id,
-        username: user.username,
-        email: user.email
+    //zwrocenie obiektu z danymi usera oraz tokenem
+    return { 
+        user: {
+            id: user.id,
+            username: user.username,
+            email: user.email
+        }, 
+        accessToken 
     };
-
 }
 
 // Było
@@ -195,7 +142,10 @@ export async function login(username, password) {
 // });
 
 // Jest
-export function logout() {
-    currentlyLogged = null;
+//AKTUALNIE TOKEN DZIALA NA FRONCIE TYLKO WIEC WYLOGOWYWANIE BACKENDU JEST ZBEDNE.
+//ZOSTALO BO GENEERUJE BLEDY M.IN. Z IMPORTAMI
+//ZOSTAWILEM BO I TAK NIE PRZESZKADZA
+export function logout(token) {
+    
     return true;
 }
