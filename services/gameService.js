@@ -36,26 +36,19 @@ let games = [];
 // });
 
 // Jest
-export function newGame(user) {
-    //wygenerowany kod gry (id)
+export function newGame() {
     const wygenerowanyKod = generatorKodow();
 
-    // if (currentlyLogged === null) {
-    //     return null;
-    // }
+    if (currentlyLogged === null) {
+        return null;
+    }
 
-    //sprawdzenie czy gra o danym kodzie juz nie istnieje
     const isExisting = games.find(singleGame => singleGame.id == wygenerowanyKod);
 
-    //jesli nie istnieje
     if (!isExisting) {
-        //stworzenie nowej gry z danym kodem i userem jako wlascicielem
-        const newGame = new Game(wygenerowanyKod, user);
-        //dodanie nowej gry do tablicy
+        const newGame = new Game(wygenerowanyKod, currentlyLogged);
         games.push(newGame);
-        //zwrocenie obiektu z danymi gry
         return newGame;
-    //jesli jest to nic nie robi 
     }else{
         return null;
     }
@@ -95,21 +88,18 @@ export function newGame(user) {
 // })
 
 // Jest
-export function joinGame(id, user) {
-    //sprawdzenie czy gra o danym id (kodzie) juz istnieje
+export function joinGame(id) {
     const game = games.find(g => g.id === id);
 
-    // if (currentlyLogged === null) {
-    //     return null;
-    // }
+    if (currentlyLogged === null) {
+        return null;
+    }
 
-    //jesli nie istnieje to null
     if (!game) {
         return null;
     }
 
-    //jesli uzytkownik jest juz w liscie graczy np. jest juz wlascicielem i chce dolaczyc znowu to null
-    if(game.players.find(p => p.id === user.id)) {
+    if(game.players.find(p => p === currentlyLogged)) {
         return null;
     }
 
@@ -117,14 +107,11 @@ export function joinGame(id, user) {
         return null;
     }
 
-    //jesli jest wiecej niz 4 graczy to null
     if(game.players.length >= 4) {
         return null;
     }
     
-    //jesli wszystko git to dodaje usera do listy graczy
-    game.players.push(user);
-    //i zwraca obiekt gry (z nowym graczem)
+    game.players.push(currentlyLogged);
     return game;
 }
 
@@ -186,24 +173,4 @@ export function startGame(id) {
             return null;
         }
     }
-}
-
-
-export function getGame(id, user) {
-    //znalezenie gry po kodzie
-    const game = games.find(g => g.id === id);
-
-    //jesli nie ma takiej gry to null
-    if (!game) {
-        return null;
-    }
-
-    //jesli jest gra i gracz NIE jest w liscie graczy to null
-    //zabezpieczenie przed tym, zeby ktos kto nie jest graczem w danej grze nie mogl pobrac danych gry
-    if(game.players.find(p => p.id === user.id) === undefined) {
-        return null;
-    }
-
-    //zwrocenie obiektu gry
-    return game;
 }
