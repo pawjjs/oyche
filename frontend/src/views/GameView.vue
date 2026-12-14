@@ -24,36 +24,16 @@ async function getGameData() {
       Authorization: `Bearer ${token.value}`
     }
   });
-
+  
   //odpowiedz
   const data = await response.json();
-
+  
   console.log(data);
-
+  
   //jesli wszystko dobrze to zapisanie danych gry do zmiennej game
   if (response.ok) {
     game.value = data;
     //jak nie to error
-  } else {
-    console.error(data.error);
-  }
-}
-
-async function startGame(){
-  const response = await fetch(`/api/game/${route.params.id}/start`, {
-    method: "GET",
-    headers: {
-      contentType: "application/json",
-      Authorization: `Bearer ${token.value}`
-    }
-  })
-
-  //odebranie danych
-  const data = await response.json();
-
-  if(response.ok){
-    console.log(data);
-    await getGameData();
   } else {
     console.error(data.error);
   }
@@ -73,10 +53,6 @@ onMounted(() => {
       <Chat />
     </aside>
 
-    <button @click="startGame">
-      Rozpocznij grę
-    </button>
-
     <main class="board-section">
       <Board />
     </main>
@@ -88,17 +64,10 @@ onMounted(() => {
 
     <footer class="bottom-section">
       <!-- przekazanie props gry do kopmonentu -->
-      <!-- do poprawy te wyswietlanie -->
-
-<!--      <div v-for="player in game.players" :key="player.username">-->
-<!--        {{ player.username }} - {{ player.color }}-->
-<!--      </div>-->
       <BottomBar :game="game"/>
     </footer>
 
   </div>
-
-
 
 </template>
 
