@@ -23,7 +23,7 @@ function get(sql, params = []) {
     //utworzenie promise
     return new Promise((resolve, reject) => {
         //pobranie jednego rekordu z bazy (get)
-        db.get(sql, params, function(err, row){
+        db.get(sql, params, (err, row) => {
             if (err){
                 //jesli blad to promise odrzucony z wiadomoscia error
                 reject(err);  
@@ -39,7 +39,7 @@ function get(sql, params = []) {
 function run(sql, params = []) {
     return new Promise((resolve, reject) => {
         //run sluzy do zapytan zmieniajacych dane w bazie
-        db.run(sql, params, function(err){
+        db.run(sql, params, (err) => {
             if (err){
                 reject(err);
             }else{
@@ -51,7 +51,7 @@ function run(sql, params = []) {
 
 
 // Jest
-export async function register(username, email, password) {
+export async function register(username, email, password_hash) {
     // // Sprawdzam czy użytkownik o takim id (które dopiero nadam) lub email już istnieje
     // const isExisting = users.find(u => u.id === idForUser || u.email === email);
     // if (isExisting) {
@@ -72,7 +72,9 @@ export async function register(username, email, password) {
 
     //sprawdzenie czy pola nie sa puste
     if (!username || !email || !password) {
-        return null
+        return res.status(400).json({
+            message: 'Wszystkie pola sa wymagane'
+        });
     }
 
     //sprawdzenie czy login lub email jest juz zajety
