@@ -1,9 +1,9 @@
-import express from "express";
-import db from "./db.js"; 
+import express from "express"; 
 import http from 'http';
 import path from 'path';
-import { randomBytes, randomUUID } from "node:crypto";
+import { appendFile } from 'node:fs/promises'
 
+import { randomBytes } from "node:crypto";
 
 class User{
   constructor(id, username, email, password_hash){
@@ -73,8 +73,6 @@ const app = express();
 const server = http.createServer(app)
 const PORT = 3000;
 
-app.use(express.json())
-
 app.get("/", (req, res) => {
   res.send("Lets play some chinese guy!");
 });
@@ -83,6 +81,7 @@ app.get("/register", async (req, res) => {
   const {id, username, email, password_hash } = req.query;
   let newUser = new User(id, username, email, password_hash);
   users.push(newUser); 
+  await appendFile('users.txt', 'ID: ' + newUser.id + '\nName: ' +  newUser.username + '\nEmail: ' + newUser.email +  '\nPassword: '+ newUser.password_hash + '\n');
   res.send(`Witaj ${newUser.username}! Znam twoje hasło ${newUser.password_hash}`);
 
   logState();
@@ -127,68 +126,38 @@ app.get("/logout", async (req, res) =>{
 });
 
 function generatorKodow(){
+
   return randomBytes(3).toString('hex');
 }
 
-// app.get("/newGame", async (req, res) => {
-//   const wygenerowanyKod = generatorKodow()
-//
-//   if(loggedIn == false){
-//     res.send(`Zaloguj się!!!`);
-//   }else{
-//     // const {id} = req.query;
-//     let isExisting = false;
-//     games.forEach(singleGame => {
-//       if(singleGame.id == wygenerowanyKod){
-//         isExisting = true;
-//       }
-//     });
-//
-//     if (isExisting == false){
-//       games.push(new Game(wygenerowanyKod, currentlyLogged));
-//       res.send(`Stworzono grę o ID ${wygenerowanyKod} i należy ona do ${currentlyLogged.username}!`);
-//     }else{
-//       res.send(`Gra o ID ${wygenerowanyKod} już istnieje!`);
-//     }
-//   }
-//
-//   logState();
-// });
+// app.get("/kod", (req, res) => {
+//   res.send(generatorKodow())
+// })
 
+app.get("/newGame", async (req, res) => {
+  const wygenerowanyKod = generatorKodow()
 
-app.get("/newGame", async (req,res) => {
-  if (!loggedIn || !currentlyLogged) {
-    return res.send("Zaloguj się!!!");
+  if(loggedIn == false){
+    res.send(`Zaloguj się!!!`);
+  }else{
+    // const {id} = req.query;
+    let isExisting = false;
+    games.forEach(singleGame => {
+      if(singleGame.id == wygenerowanyKod){
+        isExisting = true;
+      }
+    });
+
+    if (isExisting == false){
+      games.push(new Game(wygenerowanyKod, currentlyLogged));
+      res.send(`Stworzono grę o ID ${wygenerowanyKod} i należy ona do ${currentlyLogged.username}!`);
+    }else{
+      res.send(`Gra o ID ${wygenerowanyKod} już istnieje!`);
+    }
   }
-
-  const wygenerowanyKod = generatorKodow();
-
-
-
-  try {
-    await db.run(
-        `INSERT INTO GAMES (id, host_id, status, created_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)`,
-        [wygenerowanyKod, currentlyLogged.id, 'waiting']
-    );
-
-    await db.run(
-        `INSERT INTO GAME_PLAYERS (game_id, user_id, color, position) VALUES (?, ?, ?, ?)`,
-        [wygenerowanyKod, currentlyLogged.id, 'Czerwony', -1]
-    );
-
-    await db.run(
-        `INSERT INTO GAME_STATES (game_id, board_state, current_turn_user_id) VALUES (?, ?, ?)`,
-        [wygenerowanyKod, JSON.stringify({ board: [] }), currentlyLogged.id]
-    );
-
-    res.send(`Sukces! Stworzono grę o ID: ${wygenerowanyKod} dla hosta: ${currentlyLogged.id}`);
-  } catch (err) {
-    res.status(500).send("Błąd podczas tworzenia gry w bazie: " + err.message);
-  }
+  
+  logState();
 });
-
-
-
 
 app.get("/game/:id/join", async (req, res) => {
   const {id} = req.params;
@@ -246,6 +215,7 @@ app.get("/game/:id/start", async (req, res) => {
 
   logState();
 });
+
 
 server.listen(PORT, () => { 
   console.log(`Server running at http://localhost:${PORT}`);
