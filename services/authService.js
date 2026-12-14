@@ -95,8 +95,6 @@ export async function register(username, email, password) {
         [username, email, passwordHash]
     );
 
-    console.log(result);
-
     return{
         id: result.lastID,
         username: username,
