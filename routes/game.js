@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {newGame, joinGame, startGame} from "../controllers/gameController.js";
+import {newGame, joinGame, startGame, getGame} from "../controllers/gameController.js";
 import requireAuth from "../middlewares/authMiddleware.js";
 
 const router = Router();
@@ -9,9 +9,14 @@ const router = Router();
 router.get("/newGame", requireAuth, newGame);
 
 // GET /game/KOD/join
-router.get("/game/:id/join", joinGame);
+// router.get("/game/:id/join", requireAuth, joinGame);
+router.get("/game/:id/join", requireAuth, joinGame);
 
 // GET /game/KOD/start
-router.get("/game/:id/start", startGame);
+router.get("/game/:id/start", requireAuth, startGame);
+
+router.get("/game/:id", requireAuth, getGame);
+
+//dodanie middleware requireAuth na wszelki
 
 export default router;

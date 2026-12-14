@@ -1,3 +1,17 @@
+<script setup>
+//pobranie danych zalogowanego usera z pamieci wspoldzielonej
+import {user} from '../authToken.js';
+
+//zdefiinowanie props gry
+defineProps({
+  game: {
+    type: Object,
+    default: null
+  }
+})
+
+</script>
+
 <template>
   <div class="bottom-bar">
 
@@ -7,7 +21,8 @@
         👩🏻
       </div>
 
-      <span>Ania</span>
+      <!-- wyswietlanie nazwy zalogowanego usera z props (nas) -->
+      <span>{{user?.username}}</span>
     </div>
 
     <!-- kostka z timerem -->
@@ -24,7 +39,12 @@
     <!-- uzytkownicy -->
     <div class="players">
 
-      <div class="player-name active">
+      <!-- petla wyswietlajaca graczy -->
+      <div v-for="player in game?.players">
+        {{ player.username }}
+      </div>
+      
+      <!-- <div class="player-name active">
         Ania
       </div>
 
@@ -38,7 +58,7 @@
 
       <div class="player-name inactive">
         Tomek
-      </div>
+      </div> -->
 
     </div>
 

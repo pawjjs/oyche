@@ -4,15 +4,78 @@ import Board from '../components/Board.vue'
 import GameControls from '../components/GameControls.vue'
 import MoveHistory from '../components/MoveHistory.vue'
 import BottomBar from '../components/BottomBar.vue'
+
+import {ref} from 'vue';
+import {useRoute} from 'vue-router';
+import {token} from '../authToken.js';
+import {onMounted} from 'vue';
+
+const route = useRoute();
+
+const game = ref(null);
+
+//funkcja pobierajaca dane konkretnych gier
+async function getGameData() {
+  //wyslanie zapytania do serwera o dane gry z tokenem
+  const response = await fetch(`/api/game/${route.params.id}`, {
+    method: "GET",
+    headers: {
+      contentType: "application/json",
+      Authorization: `Bearer ${token.value}`
+    }
+  });
+
+  //odpowiedz
+  const data = await response.json();
+
+  console.log(data);
+
+  //jesli wszystko dobrze to zapisanie danych gry do zmiennej game
+  if (response.ok) {
+    game.value = data;
+    //jak nie to error
+  } else {
+    console.error(data.error);
+  }
+}
+
+async function startGame(){
+  const response = await fetch(`/api/game/${route.params.id}/start`, {
+    method: "GET",
+    headers: {
+      contentType: "application/json",
+      Authorization: `Bearer ${token.value}`
+    }
+  })
+
+  //odebranie danych
+  const data = await response.json();
+
+  if(response.ok){
+    console.log(data);
+    await getGameData();
+  } else {
+    console.error(data.error);
+  }
+}
+
+//wykonanie funkcji po zamontowaniu komponentu (wejsciu do widoku gry)
+onMounted(() => {
+  getGameData();
+})
 </script>
 
 
 <template>
-  <div class="game-layout">
+  <div class="game-layout" v-if="game">
 
     <aside class="chat-section">
       <Chat />
     </aside>
+
+    <button @click="startGame">
+      Rozpocznij grę
+    </button>
 
     <main class="board-section">
       <Board />
@@ -24,10 +87,18 @@ import BottomBar from '../components/BottomBar.vue'
     </aside>
 
     <footer class="bottom-section">
-      <BottomBar />
+      <!-- przekazanie props gry do kopmonentu -->
+      <!-- do poprawy te wyswietlanie -->
+
+      <!--      <div v-for="player in game.players" :key="player.username">-->
+      <!--        {{ player.username }} - {{ player.color }}-->
+      <!--      </div>-->
+      <BottomBar :game="game"/>
     </footer>
 
   </div>
+
+
 
 </template>
 
