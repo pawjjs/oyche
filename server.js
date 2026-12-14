@@ -1,7 +1,5 @@
 import express from "express";
-import db from "./db.js"; 
 import http from 'http';
-import path from 'path';
 import { WebSocketServer } from "ws";
 import auth from "./routes/auth.js";
 import game from "./routes/game.js";
