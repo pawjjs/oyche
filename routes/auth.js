@@ -1,5 +1,6 @@
 import {Router} from "express";
 import {register, login, logout} from "../controllers/authController.js";
+import requireAuth from "../middlewares/authMiddleware.js";
 
 const router = Router();
 
@@ -10,6 +11,7 @@ router.post("/register", register);
 router.post("/login", login);
 
 // POST /logout
-router.post("/logout", logout);
+//dodanie middleware requireAuth aby sprawdzić czy użytkownik jest zalogowany przed wylogowaniem
+router.post("/logout", requireAuth, logout);
 
 export default router;
