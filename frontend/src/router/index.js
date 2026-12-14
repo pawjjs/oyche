@@ -2,14 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import GameView from '../views/GameView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
-import MainView from '../views/MainView.vue'
 
 //tablica routingow (endpointow/sciezek)
 const routes = [
-  {
-    path: '/',
-    component: MainView
-  },
   {
     path: '/login',
     component: LoginView
@@ -19,8 +14,7 @@ const routes = [
     component: RegisterView
   },
   {
-    //widok gry z konkretnym id (kodem)
-     path: '/game/:id',
+     path: '/game',
      name: 'game',
      component: GameView
   }
