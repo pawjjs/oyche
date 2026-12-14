@@ -6,8 +6,6 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 import authRouter from './routes/auth.js'
 
-import { WebSocketServer } from "ws";
-
 class User{
   constructor(id, username, email, password_hash){
     this.id = id;
@@ -253,15 +251,6 @@ app.get("/game/:id/start", async (req, res) => {
   }
 
   logState();
-});
-
-const wss = new WebSocketServer({ server });
-
-wss.on('connection', (client) => {
-  client.send('Siema');
-  client.on('message', (msg) => {
-    console.log(`${msg}`);
-  });
 });
 
 server.listen(PORT, () => { 
