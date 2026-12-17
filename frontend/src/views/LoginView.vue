@@ -29,7 +29,7 @@ async function login() {
     // Pobranie odpowiedzi z Expressa w formacie JSON
     const data = await response.json()
 
-    // console.log(data);
+    console.log("data", data);
     // Jesli logowanie sie powiodlo, przekierowanie na strone glowna
     if (response.ok) {
         //zapisanie warosci utworzonego tokenu z serwisu do pamieci (zmiennej wspoldzielonej)   

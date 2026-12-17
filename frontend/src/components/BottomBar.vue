@@ -22,7 +22,7 @@ defineProps({
       </div>
 
       <!-- wyswietlanie nazwy zalogowanego usera z props (nas) -->
-      <span>{{user?.username}}</span>
+      <span>{{user.username}}</span>
     </div>
 
     <!-- kostka z timerem -->
