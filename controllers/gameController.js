@@ -114,3 +114,13 @@ export async function getGame(req, res) {
     // Status 200 OK
     res.status(200).json(game);
 }
+
+export async function showGames(req, res) {
+    try {
+        const result = await gameService.showGames();
+        return res.status(200).json(result);
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Nie udało się pobrać gier' });
+    }
+}

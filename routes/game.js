@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {newGame, joinGame, startGame, getGame} from "../controllers/gameController.js";
+import {newGame, joinGame, startGame, getGame, showGames} from "../controllers/gameController.js";
 import requireAuth from "../middlewares/authMiddleware.js";
 
 const router = Router();
@@ -16,6 +16,8 @@ router.get("/game/:id/join", requireAuth, joinGame);
 router.get("/game/:id/start", requireAuth, startGame);
 
 router.get("/game/:id", requireAuth, getGame);
+// wyswietlanie gier
+router.get("/games", requireAuth, showGames)
 
 //dodanie middleware requireAuth na wszelki
 
