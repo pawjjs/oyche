@@ -106,6 +106,13 @@ export function createGameService(gameRepository) {
                 game,
                 players
             };
+        },
+        async showGames(){
+            const games = await gameRepository.getAllGames();
+
+            return {
+                games
+            };
         }
     }
 }
