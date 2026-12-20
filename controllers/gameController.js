@@ -124,3 +124,27 @@ export async function showGames(req, res) {
         return res.status(500).json({ error: 'Nie udało się pobrać gier' });
     }
 }
+
+export async function leaveGame(req, res) {
+    //dane uzytkownika z tokenu
+    const user = {id: req.auth.id, username: req.auth.username};
+
+    //id gry z adresu
+    const gameId = Number(req.params.id);
+
+    //wyslanie danych do serwisu
+    const result = await gameService.leaveGame(gameId, user.id);
+
+    if (!result) {
+        return res.status(400).json({
+            error: {
+                code: "GAME_LEAVE_FAILED",
+                message: "Nie udało się opuścić gry."
+            }
+        });
+    }
+
+    return res.status(200).json({
+        message: "Opuszczono grę."
+    });
+}
