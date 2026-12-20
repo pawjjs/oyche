@@ -1,10 +1,49 @@
-<script setup>
+<!-- <script setup>
 import { ref } from 'vue'
 
 const isOpen = ref(false)
 
 function toggleMenu() {
   isOpen.value = !isOpen.value
+}
+</script> -->
+
+<script setup>
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { token } from '../authToken.js'
+
+const isOpen = ref(false)
+
+const route = useRoute()
+const router = useRouter()
+
+function toggleMenu() {
+  isOpen.value = !isOpen.value
+}
+
+//funkcja opuszczania gry
+async function leaveGame() {
+  //potwierdzenie opuszczenia gry
+  if (!confirm("Czy na pewno chcesz opuścić grę?")) {
+    return
+  }
+
+  const response = await fetch(`/api/game/${route.params.id}/leave`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token.value}`
+    }
+  })
+
+  const data = await response.json()
+
+  if (response.ok) {
+    //powrot do menu glownego
+    router.push("/")
+  } else {
+    alert(data.error.message)
+  }
 }
 </script>
 
@@ -18,6 +57,10 @@ function toggleMenu() {
 
     <!-- rozwijane menu -->
     <div v-if="isOpen" class="menu">
+
+      <button class="menu-option" @click="leaveGame">
+        OPUŚĆ GRĘ
+      </button>
 
       <button class="menu-option">
         RESET GRY

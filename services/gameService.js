@@ -107,12 +107,38 @@ export function createGameService(gameRepository) {
                 players
             };
         },
+
         async showGames(){
             const games = await gameRepository.getAllGames();
 
             return {
                 games
             };
+        },
+
+        async leaveGame(gameId, userId) {
+            //sprawdzenie czy gra istnieje
+            const game = await gameRepository.findById(gameId);
+
+            if (!game) {
+                return null;
+            }
+
+            //sprawdzenie czy uzytkownik jest graczem w tej grze
+            const players = await gameRepository.getPlayers(gameId);
+            const isPlayer = players.some(p => p.user_id === userId);
+
+            if (!isPlayer) {
+                return null;
+            }
+
+            //jesli wlasciciel opuszcza poczekalnie zamykamy gre
+            if (game.host_id === userId && game.status === 'waiting') {
+                await gameRepository.closeGame(gameId);
+            }
+
+            //usuniecie gracza z gry
+            return await gameRepository.removePlayer(gameId, userId);
         }
     }
 }

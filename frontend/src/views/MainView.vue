@@ -108,32 +108,158 @@ onMounted(loadGames);
 
 </script>
 
+
 <template>
-  <!-- jesli token istenieje to wyswietla przycisk do wylogowania -->
-  <button v-if="token" @click="logout()">Wyloguj</button>
-  <!-- jak nie ma tokena to wyswietla linki do logowania i rejestracji -->
-  <div v-else>
-    <router-link to="/login">Zaloguj</router-link>
-    <router-link to="/register">Zarejestruj</router-link>
+  <div class="main-container">
+    <div class="home-container">
+
+      <h1>Chińczyk</h1>
+
+      <!-- menu dla zalogowanego uzytkownika -->
+      <div v-if="token" class="menu-buttons">
+        <button @click="createGame()">Stwórz nową grę</button>
+        <button @click="joinGame()">Dołącz do gry wpisując ID</button>
+        <button @click="logout()">Wyloguj</button>
+      </div>
+
+      <!-- menu dla niezalogowanego uzytkownika -->
+      <div v-else class="menu-buttons">
+        <router-link to="/login">Zaloguj</router-link>
+        <router-link to="/register">Zarejestruj</router-link>
+      </div>
+
+    </div>
+
+    <!-- lista dostepnych gier -->
+    <div v-if="token" class="games-container">
+      <h2>Dostępne gry</h2>
+
+      <ul>
+        <li v-for="game in games" :key="game.id">
+          <span>
+            Gra #{{ game.id }} ({{ game.player_count }}/4)
+          </span>
+
+          <button
+            v-if="game.status === 'waiting' && game.player_count < 4"
+            @click="joinGame(game.id)"
+          >
+            Dołącz
+          </button>
+
+          <span v-else-if="game.status === 'waiting'">
+            Pełna
+          </span>
+
+          <span v-else>
+            Gra trwa
+          </span>
+        </li>
+      </ul>
+    </div>
   </div>
-
-  <br/>
-
-  <!-- przyciski do tworzenia i dolaczania do gry (jesli jest token = zalogowany) -->
-  <div v-if="token">
-    <button @click="createGame()">Stwórz nową grę</button>
-    <button @click="joinGame()">Dołącz do gry wpisując id</button>
-
-    <ul>
-      <li v-for="game in games" :key="game.id">
-        Gra #{{ game.id }} ({{ game.player_count }}/4)
-        <button v-if="game.status === 'waiting' && game.player_count < 4" @click="joinGame(game.id)" >
-          Dołącz do gry
-        </button>
-        <span v-else-if="game.status === 'waiting'">Pełna</span>
-        <span v-else>Gra trwa</span>
-      </li>
-    </ul>
-  </div>
-
 </template>
+
+<style scoped>
+
+.main-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  min-height: 100vh;
+}
+
+.home-container {
+  width: 350px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  border: 2px solid #222;
+  border-radius: 10px;
+  background-color: #f5f5f5;
+}
+
+h1 {
+  margin: 0 0 10px;
+  color: #222;
+  text-align: center;
+}
+
+.menu-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #333;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover {
+  background-color: #555;
+}
+
+a {
+  padding: 12px;
+  background-color: #333;
+  color: white;
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+a:hover {
+  background-color: #555;
+}
+
+.games-container {
+  width: 410px;
+  height: 450px;
+  padding: 20px;
+  border: 2px solid #222;
+  border-radius: 10px;
+  background-color: #f5f5f5;
+  overflow-y: auto;
+}
+
+h2 {
+  margin-top: 0;
+  color: #222;
+  text-align: center;
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background-color: white;
+}
+
+li button {
+  width: auto;
+  padding: 8px 12px;
+}
+</style>

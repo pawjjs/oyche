@@ -12,6 +12,7 @@ export function gameRepository(db) {
     `);
 
     // robimy joina zeby dostac liczbe graczy w danej grze
+    //dodalem warunek na closed zeby nie dalo sie wejcs do zamknietej/skonczonej gry
     const showGames = db.prepare(`
         SELECT
             g.id,
@@ -20,9 +21,13 @@ export function gameRepository(db) {
             COUNT(gp.user_id) AS player_count
         FROM games g
                  JOIN game_players gp ON gp.game_id = g.id
+                 WHERE g.status != 'closed'
         GROUP BY g.id, g.host_id, g.status
         ORDER BY g.id DESC
     `);
+
+    const removePlayerQuery = db.prepare('DELETE FROM game_players WHERE game_id = ? AND user_id = ?');
+    const closeGameQuery = db.prepare("UPDATE games SET status = 'closed' WHERE id = ?");
 
     return {
         async create({ hostId, status = 'waiting' }) {
@@ -55,6 +60,16 @@ export function gameRepository(db) {
 
         async getAllGames() {
             return showGames.all();
+        },
+
+        async removePlayer(gameId, userId) {
+            const result = removePlayerQuery.run(gameId, userId);
+            return result.changes > 0;
+        },
+
+        async closeGame(gameId) {
+            closeGameQuery.run(gameId);
+            return true;
         }
     };
 }
