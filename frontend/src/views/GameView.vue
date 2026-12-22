@@ -8,11 +8,13 @@ import BottomBar from '../components/BottomBar.vue'
 import {ref} from 'vue';
 import {useRoute} from 'vue-router';
 import {token} from '../authToken.js';
-import {onMounted} from 'vue';
+import {onMounted, onUnmounted} from 'vue';
 
 const route = useRoute();
-
 const game = ref(null);
+
+const wsUri = `ws://localhost:3000?gameId=${route.params.id}`;
+let websocket = null;
 
 //funkcja pobierajaca dane konkretnych gier
 async function getGameData() {
@@ -61,8 +63,28 @@ async function startGame(){
 
 //wykonanie funkcji po zamontowaniu komponentu (wejsciu do widoku gry)
 onMounted(() => {
+  websocket = new WebSocket(wsUri);
+
+  websocket.addEventListener("open", () => {
+    console.log("Połączono do websocketa z Vue");
+  });
+
+  // Odbieranie wiadomości od serwera
+  websocket.addEventListener("message", (event) => {
+    // Jeżeli wiadomość to REFRESH_PLAYERS to pobierz dane gry
+    if(event.data == "REFRESH_PLAYERS"){
+      getGameData();
+    }
+  });
+
   getGameData();
 })
+
+onUnmounted(() => {
+  if (websocket && websocket.readyState === WebSocket.OPEN) {
+    websocket.close();
+  }
+});
 </script>
 
 

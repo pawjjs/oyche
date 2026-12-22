@@ -1,6 +1,7 @@
 import { createGameService } from "../services/gameService.js";
 import { gameRepository } from "../repositories/gameRepository.js";
 import { openDatabase } from "../db.js";
+import { notifyGamePlayers } from "../services/ws.js";
 
 function createService() {
     const db = openDatabase();
@@ -61,6 +62,8 @@ export async function joinGame(req, res) {
             }
         });
     }
+
+    notifyGamePlayers(gameId);
 
     // Status 200 OK
     res.status(200).json(gameToJoin);
@@ -143,6 +146,8 @@ export async function leaveGame(req, res) {
             }
         });
     }
+
+    notifyGamePlayers(gameId);
 
     return res.status(200).json({
         message: "Opuszczono grę."
