@@ -1,6 +1,7 @@
 <script setup>
 //pobranie danych zalogowanego usera z pamieci wspoldzielonej
 import {user} from '../authToken.js';
+import {ref} from 'vue';
 
 //zdefiinowanie props gry
 defineProps({
@@ -9,6 +10,33 @@ defineProps({
     default: null
   }
 })
+
+//aktualna wartość kostkii
+const dice = ref(null);
+
+//pobranie wyniku z backendu 
+async function roll(){
+  const response = await fetch('/api/roll', {
+    method: "POST",
+    headers: {
+      contentType: "application/json"
+    }
+  })
+  const data = await response.json();
+  console.log(data.roll);
+  dice.value = data.roll;
+}
+
+
+//ikonki kostki
+const diceIcons = {
+  1: '⚀',
+  2: '⚁',
+  3: '⚂',
+  4: '⚃', 
+  5: '⚄', 
+  6: '⚅'
+};
 
 </script>
 
@@ -27,8 +55,8 @@ defineProps({
 
     <!-- kostka z timerem -->
     <div class="dice-section">
-      <div class="dice">
-        🎲
+      <div class="dice" @click="roll" style="cursor: pointer;">
+        {{ diceIcons[dice] ?? '🎲' }}
       </div>
 
       <div class="timer">

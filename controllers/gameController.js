@@ -1,6 +1,7 @@
 import { createGameService } from "../services/gameService.js";
 import { gameRepository } from "../repositories/gameRepository.js";
 import { openDatabase } from "../db.js";
+import GameLogic from "../models/gameLogic.js";
 
 function createService() {
     const db = openDatabase();
@@ -9,7 +10,6 @@ function createService() {
 }
 
 const gameService = createService();
-
 
 export async function newGame(req, res) {
 
@@ -147,4 +147,11 @@ export async function leaveGame(req, res) {
     return res.status(200).json({
         message: "Opuszczono grę."
     });
+}  
+
+// zwraca wynik oczek dla kostki
+export function rollDice(req, res) {
+    const game = new GameLogic();
+    const result = game.rollTheDice();
+    return res.json({roll: result.roll}); 
 }
