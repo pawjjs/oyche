@@ -33,9 +33,9 @@ function handleSendMessage() {
     <div class="messages">
       <div v-for="msg in messages" class="message">
         <!-- Nazwa użytkownika -->
-        <strong>{{ msg.payload.username }}:</strong>
+        <strong>{{ msg.username }}:</strong>
         <!-- Treść wiadomości -->
-        {{ msg.payload.message }}
+        {{ msg.message }}
       </div>
     </div>
 

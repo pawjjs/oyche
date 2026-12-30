@@ -24,7 +24,7 @@ export function initWss(server) {
 
             // Jeżeli typ wiadomości to CHAT_MESSAGE
             if (data.type === "CHAT_MESSAGE") {
-                sendMessageToGamePlayers(gameId, { type: "CHAT_MESSAGE", payload: data.payload });
+                sendMessageToGamePlayers(gameId, data.payload);
             };
         });
     });
