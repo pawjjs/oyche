@@ -7,12 +7,13 @@ import BottomBar from '../components/BottomBar.vue'
 
 import {ref} from 'vue';
 import {useRoute} from 'vue-router';
-import {token} from '../authToken.js';
+import {token, user} from '../authToken.js';
 import {onMounted, onUnmounted} from 'vue';
 
 const route = useRoute();
 const game = ref(null);
 
+// Adres połączenia do websocketu z parametrem gameId
 const wsUri = `ws://localhost:3000?gameId=${route.params.id}`;
 let websocket = null;
 
@@ -61,26 +62,51 @@ async function startGame(){
   }
 }
 
+// Wszystkie wiadomości na czacie gry
+const messages = ref([]);
+
+// Funkcja wysyłająca wiadomość z czatu do serwera
+function sendMessage(message) {
+  // Jeżeli websocket jest otwarty
+  if (websocket && websocket.readyState === WebSocket.OPEN) {
+    // Wysyłanie wiadomości do serwera z informacją że to jest wiadomość na czacie, nazwa użytkownika i wiadomość
+    websocket.send(JSON.stringify({ type: "CHAT_MESSAGE", payload: {username: user.value.username, message: message} }));
+  }
+}
+
 //wykonanie funkcji po zamontowaniu komponentu (wejsciu do widoku gry)
 onMounted(() => {
+  // Pobranie danych gry
+  getGameData();
+
+  // Utworzenie połączenia z websocketem
   websocket = new WebSocket(wsUri);
 
+  // Jak uda się połączyć z websocketem to w konsoli pojawi się komunikat
   websocket.addEventListener("open", () => {
     console.log("Połączono do websocketa z Vue");
   });
 
   // Odbieranie wiadomości od serwera
   websocket.addEventListener("message", (event) => {
-    // Jeżeli wiadomość to REFRESH_PLAYERS to pobierz dane gry
-    if(event.data == "REFRESH_PLAYERS"){
+    // Odczytanie danych z JSON
+    const data = JSON.parse(event.data);
+
+    // Jeżeli wiadomość ma typ REFRESH_PLAYERS to pobierz dane gry
+    if (data.type === "REFRESH_PLAYERS") {
       getGameData();
     }
-  });
 
-  getGameData();
+    // Jeżeli wiadomość ma typ CHAT_MESSAGE to dodaj wiadomość do listy wiadomości
+    if (data.type === "CHAT_MESSAGE") {
+      messages.value.push(data.payload);
+    }
+  });
 })
 
+// Wykonanie funkcji po odmontowaniu komponentu
 onUnmounted(() => {
+  // Zamknięcie połączenia z websocketem jeżeli jest otwarte
   if (websocket && websocket.readyState === WebSocket.OPEN) {
     websocket.close();
   }
@@ -92,7 +118,8 @@ onUnmounted(() => {
   <div class="game-layout" v-if="game">
 
     <aside class="chat-section">
-      <Chat />
+      <!-- Przekazanie wiadomości do Chat, jak będzie wyemitowane zdarzenie sendMessage to zostanie wywołana funkcja sendMessage -->
+      <Chat :messages="messages" @sendMessage="sendMessage"/>
     </aside>
 
     <button @click="startGame">
