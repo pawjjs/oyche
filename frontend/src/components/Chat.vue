@@ -1,32 +1,49 @@
+<script setup>
+import {ref} from 'vue';
+
+// Props do przekazania wiadomości z GameView, będą one wyświetlane w tym komponencie
+defineProps({
+  messages: {
+    type: Array
+  }
+});
+
+// Zmienna na to co wpiszemy w polu tekstowym
+const message = ref("");
+
+// Emit do przekazania wiadomości do GameView
+const emit = defineEmits(["sendMessage"]);
+
+// Obsługa wysyłania wiadomości z pola tekstowego
+function handleSendMessage() {
+  // Przekazanie wiadomości emitem do GameView
+  emit("sendMessage", message.value);
+  // Wyczyszczenie pola tekstowego po wysłaniu wiadomości
+  message.value = "";
+}
+
+</script>
+
 <template>
   <div class="chat">
 
     <h2>CHAT</h2>
 
+    <!-- Wyświetlanie wszystkich wiadomości z czatu które zostały przekazane z GameView -->
     <div class="messages">
-      <div class="message">
-        <strong>Ania:</strong>
-        Cześć!
-      </div>
-
-      <div class="message">
-        <strong>Paweł:</strong>
-        Hej 👋
-      </div>
-
-      <div class="message">
-        <strong>Kasia:</strong>
-        Gramy?
+      <div v-for="msg in messages" class="message">
+        <!-- Nazwa użytkownika -->
+        <strong>{{ msg.payload.username }}:</strong>
+        <!-- Treść wiadomości -->
+        {{ msg.payload.message }}
       </div>
     </div>
 
     <div class="chat-input">
-      <input
-          type="text"
-          placeholder="Napisz wiadomość..."
-      />
-
-      <button>➤</button>
+      <!-- Pole do wpisania wiadomości, wartość pola jest powiązana z zmienną message -->
+      <input type="text" placeholder="Napisz wiadomość..." v-model="message"/>
+      <!-- Przycisk do wysłania wiadomości -->
+      <button @click="handleSendMessage">➤</button>
     </div>
 
   </div>
