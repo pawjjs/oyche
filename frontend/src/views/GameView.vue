@@ -13,6 +13,7 @@ import {onMounted} from 'vue';
 const route = useRoute();
 
 const game = ref(null);
+const players = ref([]);
 
 //funkcja pobierajaca dane konkretnych gier
 async function getGameData() {
@@ -59,6 +60,11 @@ async function startGame(){
   }
 }
 
+function handleRolled(data) {
+  console.log(data.message);
+  players.value = data.players ?? [];
+}
+
 //wykonanie funkcji po zamontowaniu komponentu (wejsciu do widoku gry)
 onMounted(() => {
   getGameData();
@@ -78,7 +84,7 @@ onMounted(() => {
     </button>
 
     <main class="board-section">
-      <Board />
+      <Board :players="players" />
     </main>
 
     <aside class="side-section">
@@ -93,7 +99,7 @@ onMounted(() => {
       <!--      <div v-for="player in game.players" :key="player.username">-->
       <!--        {{ player.username }} - {{ player.color }}-->
       <!--      </div>-->
-      <BottomBar :game="game"/>
+      <BottomBar :game="game" @rolled="handleRolled"/>
     </footer>
 
   </div>

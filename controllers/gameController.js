@@ -10,6 +10,7 @@ function createService() {
 }
 
 const gameService = createService();
+const gameLogic = new GameLogic();
 
 export async function newGame(req, res) {
 
@@ -149,9 +150,22 @@ export async function leaveGame(req, res) {
     });
 }  
 
-// zwraca wynik oczek dla kostki
+// zwraca wynik oczek dla kostki oraz stan pionków
 export function rollDice(req, res) {
-    const game = new GameLogic();
-    const result = game.rollTheDice();
-    return res.json({roll: result.roll}); 
+    //wykonanie rzutu kostka i ruchu pionka
+    const result = gameLogic.rollTheDice();
+
+    //jesli cos nie tak
+    if (!result) {
+        // Status 400 Bad Request
+        return res.status(400).json({
+            error: {
+                code: "ROLL_DICE_FAILED",
+                message: "Nie udało się rzucić kostką."
+            }
+        });
+    }
+
+    // Status 200 OK
+    return res.status(200).json(result);
 }

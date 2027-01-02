@@ -4,7 +4,14 @@ import greenPawnImage from '@/assets/pionek-zielony.png'
 import redPawnImage from '@/assets/pionek-czerwony.png'
 import yellowPawnImage from '@/assets/pionek-zolty.png'
 import bluePawnImage from '@/assets/pionek-niebieski.png'
+import { ref, watch } from 'vue'
 
+const props = defineProps({
+  players: {
+    type: Array,
+    default: () => []
+  }
+})
 
 //POLA OZNACZONE
 const fields = [
@@ -162,7 +169,7 @@ const fields = [
 ]
 
 //pionki zielone
-const pawns = [
+const pawns = ref([
   { id: 1, color: 'green', fieldId: 93, image: greenPawnImage },
   { id: 2, color: 'green', fieldId: 94, image: greenPawnImage },
   { id: 3, color: 'green', fieldId: 95, image: greenPawnImage },
@@ -189,7 +196,23 @@ const pawns = [
   { id: 15, color: 'blue', fieldId: 99, image: bluePawnImage },
   { id: 16, color: 'blue', fieldId: 100, image: bluePawnImage },
 
-]
+])
+
+// aktualizacja pozycji pionka
+watch(
+  () => props.players,
+  (updatedPlayers) => {
+    for (const player of updatedPlayers) {
+      for (const serverPawn of player.pawns ?? []) {
+        const boardPawn = pawns.value.find(p => p.id === serverPawn.id)
+        if (boardPawn && serverPawn.fieldId) {
+          boardPawn.fieldId = serverPawn.fieldId
+        }
+      }
+    }
+  }
+)
+
 
 function selectField(field) {
   console.log('Kliknięto pole:', field.id)

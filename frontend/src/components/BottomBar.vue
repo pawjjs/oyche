@@ -11,6 +11,8 @@ defineProps({
   }
 })
 
+//wysłanie wyniku rzutu
+const emit = defineEmits(['rolled']);
 //aktualna wartość kostkii
 const dice = ref(null);
 
@@ -25,6 +27,7 @@ async function roll(){
   const data = await response.json();
   console.log(data.roll);
   dice.value = data.roll;
+  emit('rolled', data);
 }
 
 
